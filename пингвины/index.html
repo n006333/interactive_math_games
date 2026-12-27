@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пингвины и олени</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font:20px "Segoe UI",sans-serif;color:#fff;background:linear-gradient(#08142e,#1c4a75 75%,#e8f4ff 75%,#fff);text-align:center}
+h1{margin:6px;font:700 34px Georgia,serif;color:#ffe7a8}p{max-width:760px;margin:8px 16px}
+#row{display:flex;gap:1vw;margin:24px 0;width:94vw;max-width:1000px}
+.c{flex:1;aspect-ratio:1;border:0;border-radius:18px;background:#cfe6f7;font:clamp(28px,7vw,82px) "Segoe UI Emoji",sans-serif;cursor:pointer;padding:0;transition:transform .25s}
+.c.no{animation:no .3s}@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.act{font:inherit;padding:8px 18px;margin:4px;border-radius:10px;border:0;background:#a4162c;color:#fff;cursor:pointer}
+#msg{min-height:30px;font-weight:700;color:#ffe7a8;background:#08142ecc;padding:2px 16px;border-radius:10px;margin-bottom:8px}
+</style></head><body>
+<h1>Поменяйте местами пингвинов и оленей!</h1>
+<p>Пингвины ходят только вправо, олени только влево. Можно шагнуть на соседнее свободное место или перепрыгнуть через одного на свободное. Нажмите на того, кто ходит.</p>
+<div id="row"></div>
+<div id="msg"></div>
+<div><button class="act" onclick="start(2)">2 на 2</button><button class="act" onclick="start(3)">3 на 3</button><button class="act" onclick="back()">Ход назад</button><button class="act" onclick="start(n)">Начать заново</button></div>
+<script>
+const $=id=>document.getElementById(id),P='🐧',D='🦌';
+let n=3,a,hist;
+const target=(s,i)=>{const d=s[i]==P?1:s[i]==D?-1:0;if(!d)return-1;if(s[i+d]==='')return i+d;if(s[i+d]&&s[i+2*d]==='')return i+2*d;return-1};
+function start(k){n=k;a=[...Array(n).fill(P),'',...Array(n).fill(D)];hist=[];show()}
+function show(){$('row').innerHTML='';a.forEach((v,i)=>{const b=document.createElement('button');b.className='c';b.textContent=v;b.onclick=()=>move(i,b);$('row').append(b)});
+const win=a.join()==[...Array(n).fill(D),'',...Array(n).fill(P)].join(),stuck=!win&&a.every((_,i)=>target(a,i)<0);
+$('msg').textContent=(win?'🎉 Ура! Получилось! ':stuck?'Тупик! Сделайте ход назад или начните заново. ':'')+'Ходов: '+hist.length}
+function move(i,b){const j=target(a,i);if(j<0){b.classList.add('no');return}hist.push([...a]);[a[i],a[j]]=[a[j],a[i]];show()}
+function back(){if(hist.length){a=hist.pop();show()}}
+start(3);
+</script></body></html>

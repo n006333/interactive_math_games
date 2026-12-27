@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Переливания</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font:20px "Segoe UI",sans-serif;color:#fff;background:#0b1d3a;text-align:center}
+h1{margin:6px;font:700 32px Georgia,serif;color:#ffe7a8}p{max-width:800px;margin:6px 16px}
+#jugs{display:flex;gap:40px;align-items:flex-end;margin:12px}
+.j{display:flex;flex-direction:column;align-items:center;gap:6px}
+.v{width:110px;border:5px solid #dff1ff;border-top:0;border-radius:0 0 24px 24px;background:#ffffff22;position:relative;cursor:pointer;overflow:hidden;padding:0}
+.v i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#6fd3ff,#2778c4);transition:height .5s}
+.v b{position:relative;font:700 30px "Segoe UI";color:#fff;text-shadow:0 0 6px #000}.sel{outline:5px solid #ffd83b}
+button.act,.j button.sm{font:inherit;padding:6px 16px;margin:3px;border-radius:10px;border:0;background:#a4162c;color:#fff;cursor:pointer}
+button.on{outline:3px solid #ffd83b}
+#msg{min-height:30px;font-weight:700;color:#ffe7a8;background:#08142ecc;padding:2px 16px;border-radius:10px;margin:8px}
+</style></head><body>
+<h1>Переливания</h1>
+<div id="levels"></div>
+<p id="task"></p>
+<p>Чтобы перелить: нажмите на банку, из которой льёте, а потом на ту, в которую.</p>
+<div id="jugs"></div>
+<div id="msg"></div>
+<div><button class="act" onclick="back()">Ход назад</button><button class="act" onclick="start(lv)">Начать заново</button></div>
+<script>
+const LV=[[[3, 5], [0, 0], 1, 2], [[3, 5], [0, 0], 1, 4], [[4, 9], [0, 0], 1, 6], [[8, 5, 3], [8, 0, 0], 0, 4]],TEXT=["Есть банки 3 л и 5 л и кран с водой. Отмерьте ровно 2 л.", "Есть банки 3 л и 5 л и кран с водой. Отмерьте ровно 4 л.", "Есть банки 4 л и 9 л и кран с водой. Отмерьте ровно 6 л.", "В банке 8 л полно воды, банки 5 л и 3 л пустые. Крана нет, выливать нельзя. Отмерьте ровно 4 л."],$=id=>document.getElementById(id);
+let lv=0,v,hist,sel;
+const done=()=>v.includes(LV[lv][3]);
+function start(k){lv=k;v=[...LV[k][1]];hist=[];sel=null;show()}
+function act(f){if(done())return;const old=[...v];f();sel=null;if(old.join()!=v.join())hist.push(old);show()}
+function tapJug(i){if(done())return;if(sel===null){if(v[i])sel=i;show()}else if(sel===i){sel=null;show()}else act(()=>{const m=Math.min(v[sel],LV[lv][0][i]-v[i]);v[sel]-=m;v[i]+=m})}
+function back(){if(hist.length){v=hist.pop();sel=null;show()}}
+function btn(t,c,f){const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=f;return b}
+function show(){const[cap,,tap]=LV[lv];$('task').textContent=TEXT[lv];$('levels').innerHTML='';
+LV.forEach((_,k)=>$('levels').append(btn('Уровень '+(k+1),'act'+(k==lv?' on':''),()=>start(k))));
+if($('jugs').dataset.lv!=lv){$('jugs').dataset.lv=lv;$('jugs').innerHTML='';cap.forEach((c,i)=>{const d=document.createElement('div');d.className='j';
+const j=btn('','v',()=>tapJug(i));j.style.height=c*22+40+'px';j.innerHTML='<i></i><b></b>';d.append(j,c+' л');
+if(tap){const r=document.createElement('div');r.append(btn('Набрать','sm',()=>act(()=>v[i]=c)),btn('Вылить','sm',()=>act(()=>v[i]=0)));d.append(r)}$('jugs').append(d)})}
+[...document.querySelectorAll('.v')].forEach((j,i)=>{j.classList.toggle('sel',sel===i);j.firstChild.style.height=v[i]/cap[i]*100+'%';j.lastChild.textContent=v[i]});
+$('msg').textContent=(done()?'🎉 Ура! Получилось! ':'')+'Ходов: '+hist.length}
+start(0);
+</script>
+<style id="deco">.dk{position:fixed;pointer-events:none}.back{z-index:-1}
+.gar{top:0;left:0;right:0;display:flex;justify-content:space-around;border-top:2px solid #2f8f5b;z-index:4}
+.gar i{width:11px;height:16px;border-radius:50%;animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.35;box-shadow:none}}
+.fl{top:-20px;color:#fff;opacity:.8;z-index:3;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}</style>
+<script>(()=>{const add=(c,css,t='',tag='div')=>{const e=document.createElement(tag);e.className='dk '+c;e.style.cssText=css;e.innerHTML=t;document.body.append(e);return e};
+document.querySelectorAll('.d,.s').forEach(e=>e.remove());
+add('back','inset:0;background:radial-gradient(circle at 85% 14%,#fff6cf 0 34px,#fff6cf44 48px,transparent 90px),linear-gradient(#071330,#14386b 60%,#2c5f8f)');
+for(let i=0;i<70;i++)add('back',`left:${Math.random()*100}vw;top:${Math.random()*60}vh;width:2px;height:2px;background:#fff;opacity:${Math.random()}`);
+add('back','left:-20vw;width:90vw;bottom:-22vh;height:38vh;border-radius:50%;background:#cfe4f7');add('back','right:-25vw;width:100vw;bottom:-24vh;height:36vh;border-radius:50%;background:#eef7ff');
+[[1,9,110],[8,6,70],[86,7,80],[92,10,130]].forEach(([x,y,z])=>add('back',`left:${x}vw;bottom:${y}vh;font-size:${z}px`,'🎄'));
+add('back','left:17vw;bottom:2vh;font-size:60px','⛄');add('back','right:17vw;bottom:2vh;font-size:50px','🎁');
+const g=add('gar','');for(let i=0;i<28;i++){const c=['#ff4d5e','#ffd83b','#4ade80','#5ab8ff'][i%4];g.innerHTML+=`<i style="background:${c};box-shadow:0 0 12px 4px ${c};animation-delay:-${i%4*.4}s"></i>`}
+for(let i=0;i<35;i++)add('fl',`left:${Math.random()*100}vw;font-size:${9+Math.random()*14}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*15}s`,'❄')})()</script>
+</body></html>

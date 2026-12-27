@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Волк, коза и капуста</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font:20px "Segoe UI",sans-serif;color:#fff;background:#0b1d3a;text-align:center}
+h1{margin:6px;font:700 32px Georgia,serif;color:#ffe7a8}p{max-width:760px;margin:6px 16px}
+#river{display:grid;grid-template-columns:1fr 1.5fr 1fr;width:94vw;max-width:1000px;height:250px;margin:14px 0;border-radius:18px;overflow:hidden}
+.bank{background:#eef7ff;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px}
+#water{background:repeating-linear-gradient(170deg,#2b6ca8 0 18px,#347bb9 18px 36px);position:relative}
+#boat{position:absolute;bottom:30px;width:150px;left:4px;transition:left 1s}#boat.r{left:calc(100% - 154px)}
+#deck{height:80px}#hull{height:40px;background:#8a4b22;border-radius:6px 6px 70px 70px;border-top:6px solid #c9a227}
+.i{border:0;background:none;cursor:pointer;font:56px "Segoe UI Emoji",sans-serif;padding:2px}
+.act{font:inherit;padding:8px 20px;margin:4px;border-radius:10px;border:0;background:#a4162c;color:#fff;cursor:pointer}
+#msg{min-height:30px;font-weight:700;color:#ffe7a8;background:#08142ecc;padding:2px 16px;border-radius:10px;margin-bottom:8px}
+</style></head><body>
+<h1>Волк, коза и капуста</h1>
+<p>Дед Мороз перевозит всех на другой берег. В лодку помещается только один пассажир. Без присмотра нельзя оставить волка с козой и козу с капустой.</p>
+<div id="river"><div class="bank" id="b0"></div><div id="water"><div id="boat"><div id="deck"></div><div id="hull"></div></div></div><div class="bank" id="b1"></div></div>
+<div id="msg"></div>
+<div><button class="act" onclick="sail()">Плыть ⛵</button><button class="act" onclick="back()">Ход назад</button><button class="act" onclick="reset()">Начать заново</button></div>
+<script>
+const $=id=>document.getElementById(id),E={w:'🐺',g:'🐐',c:'🥬'};
+let s,hist,errors,cargo,busy=false;
+const danger=()=>{const alone=k=>s[k]!=s.boat;if(s.w==s.g&&alone('g'))return'Волк съел козу!';if(s.g==s.c&&alone('g'))return'Коза съела капусту!';return''};
+function item(k,f){const b=document.createElement('button');b.className='i';b.textContent=E[k];b.onclick=f;return b}
+function show(){$('b0').innerHTML='';$('b1').innerHTML='';$('deck').innerHTML='<span class="i">🎅</span>';
+for(const k in E){if(k==cargo)$('deck').append(item(k,()=>{if(!busy){cargo=null;show()}}));
+else $('b'+s[k]).append(item(k,()=>{if(!busy&&!danger()&&s[k]==s.boat){cargo=k;show()}}))}
+$('boat').className=s.boat?'r':'';const d=danger(),win=s.w&&s.g&&s.c;
+$('msg').textContent=(win?'🎉 Ура! Все переправились! ':d?'❌ '+d+' Нажмите «Ход назад». ':'')+`Переправ: ${hist.length}. Ошибок: ${errors}`}
+function sail(){if(busy||danger()||(s.w&&s.g&&s.c))return;busy=true;hist.push({...s});$('boat').className=s.boat?'':'r';
+setTimeout(()=>{s.boat^=1;if(cargo)s[cargo]=s.boat;cargo=null;if(danger())errors++;busy=false;show()},1000)}
+function back(){if(!busy&&hist.length){s=hist.pop();cargo=null;show()}}
+function reset(){if(busy)return;s={w:0,g:0,c:0,boat:0};hist=[];errors=0;cargo=null;show()}
+reset();
+</script><style id="deco">.dk{position:fixed;pointer-events:none}.back{z-index:-1}
+.gar{top:0;left:0;right:0;display:flex;justify-content:space-around;border-top:2px solid #2f8f5b;z-index:4}
+.gar i{width:11px;height:16px;border-radius:50%;animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.35;box-shadow:none}}
+.fl{top:-20px;color:#fff;opacity:.8;z-index:3;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}</style>
+<script>(()=>{const add=(c,css,t='',tag='div')=>{const e=document.createElement(tag);e.className='dk '+c;e.style.cssText=css;e.innerHTML=t;document.body.append(e);return e};
+document.querySelectorAll('.d,.s').forEach(e=>e.remove());
+add('back','inset:0;background:radial-gradient(circle at 85% 14%,#fff6cf 0 34px,#fff6cf44 48px,transparent 90px),linear-gradient(#071330,#14386b 60%,#2c5f8f)');
+for(let i=0;i<70;i++)add('back',`left:${Math.random()*100}vw;top:${Math.random()*60}vh;width:2px;height:2px;background:#fff;opacity:${Math.random()}`);
+add('back','left:-20vw;width:90vw;bottom:-22vh;height:38vh;border-radius:50%;background:#cfe4f7');add('back','right:-25vw;width:100vw;bottom:-24vh;height:36vh;border-radius:50%;background:#eef7ff');
+[[1,9,110],[8,6,70],[86,7,80],[92,10,130]].forEach(([x,y,z])=>add('back',`left:${x}vw;bottom:${y}vh;font-size:${z}px`,'🎄'));
+add('back','left:17vw;bottom:2vh;font-size:60px','⛄');add('back','right:17vw;bottom:2vh;font-size:50px','🎁');
+const g=add('gar','');for(let i=0;i<28;i++){const c=['#ff4d5e','#ffd83b','#4ade80','#5ab8ff'][i%4];g.innerHTML+=`<i style="background:${c};box-shadow:0 0 12px 4px ${c};animation-delay:-${i%4*.4}s"></i>`}
+for(let i=0;i<35;i++)add('fl',`left:${Math.random()*100}vw;font-size:${9+Math.random()*14}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*15}s`,'❄')})()</script>
+</body></html>
